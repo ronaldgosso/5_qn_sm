@@ -140,3 +140,89 @@ def find_best_answer(
         "matched_question": matched_record["question"],
         "score": best_score,
     }
+
+
+def format_help_text(knowledge_base=KNOWLEDGE_BASE):
+    """Return a numbered list of the 5 predefined questions."""
+    lines = ["Available questions I can answer:"]
+    for index, entry in enumerate(knowledge_base, start=1):
+        lines.append(f"  {index}. {entry['question']}")
+    return "\n".join(lines)
+
+
+def format_response(result):
+    """Format a lookup result for terminal output."""
+    if result["matched_question"] is None:
+        return result["answer"]
+
+    return (
+        f"Matched question: {result['matched_question']} "
+        f"(similarity: {result['score']:.2f})\n"
+        f"Answer: {result['answer']}"
+    )
+
+
+def handle_input(user_text, vectorizer, tfidf_matrix, phrase_records):
+    """
+    Process a single user input string (either a command or a question).
+    Returns (should_exit, output_text).
+    """
+    command = user_text.strip().lower()
+
+    if command in ("quit", "exit"):
+        return True, "Goodbye!"
+
+    if command == "help":
+        return False, format_help_text()
+
+    result = find_best_answer(user_text, vectorizer, tfidf_matrix, phrase_records)
+    return False, format_response(result)
+
+
+def run_interactive(vectorizer, tfidf_matrix, phrase_records):
+    """Run the interactive terminal question-answering loop."""
+    print("=== Intelligent Systems Q&A (intelligent-system-qa) ===")
+    print("Ask one of my 5 predefined questions about Intelligent Systems.")
+    print("Commands: 'help' to list questions, 'quit' or 'exit' to leave.\n", flush=True)
+
+    while True:
+        try:
+            print("You: ", end="", flush=True)
+            user_text = input()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye!", flush=True)
+            break
+
+        if not user_text.strip():
+            continue
+
+        should_exit, output_text = handle_input(
+            user_text, vectorizer, tfidf_matrix, phrase_records
+        )
+        print(output_text)
+        print(flush=True)
+
+        if should_exit:
+            break
+
+
+def main(argv=None):
+    """Entry point supporting both one-shot CLI arguments and interactive mode."""
+    if argv is None:
+        argv = sys.argv[1:]
+
+    vectorizer, tfidf_matrix, phrase_records = build_qa_model()
+
+    # One-shot mode: e.g. python qa.py "what is machine learning"
+    if argv:
+        query = " ".join(argv)
+        _, output_text = handle_input(query, vectorizer, tfidf_matrix, phrase_records)
+        print(output_text)
+        return
+
+    # Interactive terminal loop when no arguments are passed.
+    run_interactive(vectorizer, tfidf_matrix, phrase_records)
+
+
+if __name__ == "__main__":
+    main()
