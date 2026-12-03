@@ -2,7 +2,6 @@
 
 A lightweight, terminal-only Python CLI question-answering application built for a university **Intelligent Systems** assignment. It answers **5 predefined questions** about Intelligent Systems using **TF-IDF vectorization and cosine similarity** (`scikit-learn`)—completely offline, with no GUI, no web server, and no external APIs or LLMs.
 
-
 ---
 
 ## Installation & Setup by Shell
@@ -143,3 +142,11 @@ This project implements **(Similarity-Based Retrieval)** using `TfidfVectorizer`
 - **Limited Handling of Negation and Nuance**: Because bag-of-n-grams representations focus on term presence, queries such as *"Why is traditional software NOT machine learning?"* still match *"What is machine learning?"* due to shared keywords.
 - **Incidental Keyword Overlap in Off-Topic Queries**: Unknown words are ignored by `TfidfVectorizer` before L2 normalization. As a result, an unrelated question that still uses domain keywords (for example, *"Did neural implants appear in a movie?"* containing `"neural"`) may exceed the `0.3` threshold.
 - **Stateless Single-Turn Interaction**: Each input is evaluated independently; follow-up pronouns like *"Where is it used?"* are not resolved against previous turns.
+
+
+# Author details
+
+| **Name**                       | **Email Address**                             | **Student ID** | **Student Type** |
+| ------------------------------ | ------------------------------------------- | -------------- | ---------------- |
+| **Ronald Gosso**| ronaldgosso@gmail.com | **25050513176**  | *Student*        |
+
